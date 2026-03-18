@@ -83,6 +83,48 @@
 - Cada cambio debe incluir contexto suficiente en la descripción del PR para explicar impacto arquitectónico, riesgos y evidencia de tests.
 - Usar `scripts/new-branch.ps1` para crear nombres de rama válidos.
 
+### Formato de Commits
+- El formato oficial de commit es `tipo(area): descripción`.
+- `tipo` indica la intención del cambio.
+- `area` indica en una sola palabra el archivo principal, módulo o área tocada.
+- La `descripción` debe decir qué se hizo, en lenguaje corto y claro.
+- La `descripción` de los commits sugeridos para este proyecto debe ir en español.
+- La `descripción` debe ser una frase clara, fácil de entender y orientada a impacto.
+- Evitar descripciones vagas como `cambios varios`, `ajustes`, `update` o `mejoras`.
+- Preferir frases como `agrega validación de archivos al importar imágenes` o `corrige el flujo inicial cuando el backend no responde`.
+
+### Tipos Permitidos
+- `feat(area):` cuando agregas una función nueva para el usuario.
+- `fix(area):` cuando corriges algo roto.
+- `docs(area):` cuando solo cambias documentación.
+- `chore(area):` cuando haces base técnica, configuración, tooling, CI, estructura o mantenimiento.
+- `refactor(area):` cuando reorganizas código sin cambiar comportamiento funcional.
+- `test(area):` cuando agregas o ajustas tests.
+
+### Ejemplos de Commits
+- `feat(main): agrega el flujo inicial de carga de imágenes`
+- `fix(health): corrige la validación cuando el backend no responde`
+- `docs(agents): documenta las convenciones de ramas y commits`
+- `chore(ci): agrega la validación de frontend y backend en CI`
+- `refactor(editor): separa el estado local por límites de feature`
+- `test(api): agrega cobertura de integración para el endpoint de health`
+
+### Regla para Sugerir Commits
+- Si el usuario pide “sugiere los commits” o algo equivalente, entregar una propuesta de commits agrupada por área del repo.
+- En un monorepo como este, agrupar por `frontend`, `backend`, `infra`, `docs`, `scripts` o la capa que corresponda.
+- Cada grupo debe incluir:
+  - mensaje de commit sugerido,
+  - archivos incluidos,
+  - motivo del agrupamiento.
+- Los mensajes sugeridos deben escribirse en español, respetando el formato `tipo(area): descripción`.
+- Si el cambio es grande, proponer varios commits pequeños y ordenados, no un solo commit gigante.
+- Después de listar los commits, indicar también el orden recomendado para `git add`, `git commit` y `git push`.
+
+### Regla para Push
+- Hacer `push` solo después de que el grupo de commits quede coherente y validado.
+- Si hay varios commits, empujarlos juntos al final salvo que el flujo del usuario pida otra cosa.
+- Si el usuario lo solicita, sugerir también los comandos exactos de `commit` y `push` para cada grupo.
+
 ## Definition of Done
 - Se respetan los límites de arquitectura.
 - El type-check pasa.
