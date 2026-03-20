@@ -3,7 +3,7 @@ import { App } from "../src/app/App";
 import { AppProviders } from "../src/app/providers";
 
 describe("App shell", () => {
-  it("renders the foundation heading", () => {
+  it("renders the tool catalog home", () => {
     render(
       <AppProviders>
         <App />
@@ -12,7 +12,13 @@ describe("App shell", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: /herramienta local-first para edición y recorte de imágenes/i,
+        name: /herramientas simples para editar imágenes/i,
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("heading", {
+        name: /dividir imagen/i,
       })
     ).toBeInTheDocument();
   });
