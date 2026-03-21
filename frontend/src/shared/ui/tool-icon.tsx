@@ -1,4 +1,4 @@
-type ToolIconName =
+export type ToolIconName =
   | "split"
   | "resize"
   | "spark"
@@ -8,13 +8,7 @@ type ToolIconName =
   | "compress"
   | "palette";
 
-type SectionCardProps = {
-  title: string;
-  body: string;
-  icon: ToolIconName;
-};
-
-function ToolIcon({ icon }: { icon: ToolIconName }) {
+export function ToolIcon({ icon }: { icon: ToolIconName }) {
   switch (icon) {
     case "split":
       return (
@@ -85,17 +79,4 @@ function ToolIcon({ icon }: { icon: ToolIconName }) {
         </svg>
       );
   }
-}
-
-export function SectionCard({ title, body, icon }: SectionCardProps) {
-  return (
-    <article className="tool-card">
-      <div className="tool-icon">
-        <ToolIcon icon={icon} />
-      </div>
-      <span className="panel-label">Herramienta</span>
-      <h2>{title}</h2>
-      <p>{body}</p>
-    </article>
-  );
 }
