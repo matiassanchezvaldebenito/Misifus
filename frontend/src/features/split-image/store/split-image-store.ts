@@ -1,20 +1,29 @@
 import { create } from "zustand";
 import {
+  createUniformGuideLayout,
   loadImageAsset,
   renderSplitPiecePreviews,
   validateSplitGridConfig,
 } from "../services/split-image-service";
-import type { LoadedImageAsset, SplitGridConfig, SplitPiecePreview } from "../types/split-image";
+import type {
+  LoadedImageAsset,
+  SplitGridConfig,
+  SplitGuideLayout,
+  SplitPiecePreview,
+} from "../types/split-image";
 
 type SplitImageStore = {
   sourceImage: LoadedImageAsset | null;
   rows: number;
   columns: number;
+  guideLayout: SplitGuideLayout;
   piecePreviews: SplitPiecePreview[];
   errorMessage: string | null;
   isGenerating: boolean;
   setImageFile: (file: File) => Promise<void>;
   setGrid: (grid: Partial<SplitGridConfig>) => void;
+  setGuidePosition: (axis: keyof SplitGuideLayout, index: number, value: number) => void;
+  resetGuides: () => void;
   generatePieces: () => Promise<void>;
   reset: () => void;
 };
@@ -23,6 +32,7 @@ const initialGrid = {
   rows: 2,
   columns: 2,
 };
+const initialGuideLayout = createUniformGuideLayout(initialGrid);
 
 function revokeSourceImage(sourceImage: LoadedImageAsset | null) {
   if (sourceImage) {
@@ -34,6 +44,7 @@ export const useSplitImageStore = create<SplitImageStore>((set, get) => ({
   sourceImage: null,
   rows: initialGrid.rows,
   columns: initialGrid.columns,
+  guideLayout: initialGuideLayout,
   piecePreviews: [],
   errorMessage: null,
   isGenerating: false,
@@ -57,9 +68,41 @@ export const useSplitImageStore = create<SplitImageStore>((set, get) => ({
     }
   },
   setGrid: (grid) =>
+    set((state) => {
+      const nextGrid = {
+        rows: grid.rows ?? state.rows,
+        columns: grid.columns ?? state.columns,
+      };
+
+      return {
+        rows: nextGrid.rows,
+        columns: nextGrid.columns,
+        guideLayout: createUniformGuideLayout(nextGrid),
+        piecePreviews: [],
+        errorMessage: validateSplitGridConfig(nextGrid),
+      };
+    }),
+  setGuidePosition: (axis, index, value) =>
+    set((state) => {
+      const nextGuides = [...state.guideLayout[axis]];
+      nextGuides[index] = value;
+
+      return {
+        guideLayout: {
+          ...state.guideLayout,
+          [axis]: nextGuides,
+        },
+        piecePreviews: [],
+        errorMessage: null,
+      };
+    }),
+  resetGuides: () =>
     set((state) => ({
-      rows: grid.rows ?? state.rows,
-      columns: grid.columns ?? state.columns,
+      guideLayout: createUniformGuideLayout({
+        rows: state.rows,
+        columns: state.columns,
+      }),
+      piecePreviews: [],
       errorMessage: null,
     })),
   generatePieces: async () => {
@@ -83,10 +126,14 @@ export const useSplitImageStore = create<SplitImageStore>((set, get) => ({
     set({ isGenerating: true, errorMessage: null });
 
     try {
-      const piecePreviews = await renderSplitPiecePreviews(state.sourceImage, {
-        rows: state.rows,
-        columns: state.columns,
-      });
+      const piecePreviews = await renderSplitPiecePreviews(
+        state.sourceImage,
+        {
+          rows: state.rows,
+          columns: state.columns,
+        },
+        state.guideLayout
+      );
 
       set({ piecePreviews, isGenerating: false });
     } catch (error) {
@@ -104,6 +151,7 @@ export const useSplitImageStore = create<SplitImageStore>((set, get) => ({
       sourceImage: null,
       rows: initialGrid.rows,
       columns: initialGrid.columns,
+      guideLayout: initialGuideLayout,
       piecePreviews: [],
       errorMessage: null,
       isGenerating: false,
