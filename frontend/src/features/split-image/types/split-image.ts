@@ -3,6 +3,11 @@ export type SplitGridConfig = {
   columns: number;
 };
 
+export type SplitGuideLayout = {
+  rowGuides: number[];
+  columnGuides: number[];
+};
+
 export type LoadedImageAsset = {
   fileName: string;
   mimeType: string;

@@ -1,6 +1,8 @@
 import {
   computeSplitRectangles,
+  createUniformGuideLayout,
   validateSplitGridConfig,
+  validateSplitGuideLayout,
 } from "../src/features/split-image/services/split-image-service";
 
 describe("split image service", () => {
@@ -10,7 +12,26 @@ describe("split image service", () => {
     expect(validateSplitGridConfig({ rows: 2, columns: 3 })).toBeNull();
   });
 
-  it("computes rectangles in row-major order for 2x2 grids", () => {
+  it("builds uniform guides from the active grid", () => {
+    expect(createUniformGuideLayout({ rows: 2, columns: 3 })).toEqual({
+      rowGuides: [0.5],
+      columnGuides: [1 / 3, 2 / 3],
+    });
+  });
+
+  it("validates the guide layout shape and order", () => {
+    expect(
+      validateSplitGuideLayout(
+        { rows: 2, columns: 3 },
+        {
+          rowGuides: [0.5],
+          columnGuides: [0.75, 0.5],
+        }
+      )
+    ).toMatch(/verticales/i);
+  });
+
+  it("computes rectangles in row-major order for uniform 2x2 grids", () => {
     expect(
       computeSplitRectangles(
         {
@@ -30,22 +51,29 @@ describe("split image service", () => {
     ]);
   });
 
-  it("computes rectangles for 3x1 grids", () => {
+  it("computes rectangles from custom moved guides", () => {
     expect(
       computeSplitRectangles(
         {
-          width: 90,
-          height: 150,
+          width: 300,
+          height: 200,
         },
         {
-          rows: 3,
-          columns: 1,
+          rows: 2,
+          columns: 3,
+        },
+        {
+          rowGuides: [0.4],
+          columnGuides: [0.2, 0.7],
         }
       )
     ).toEqual([
-      { row: 0, column: 0, x: 0, y: 0, width: 90, height: 50 },
-      { row: 1, column: 0, x: 0, y: 50, width: 90, height: 50 },
-      { row: 2, column: 0, x: 0, y: 100, width: 90, height: 50 },
+      { row: 0, column: 0, x: 0, y: 0, width: 60, height: 80 },
+      { row: 0, column: 1, x: 60, y: 0, width: 150, height: 80 },
+      { row: 0, column: 2, x: 210, y: 0, width: 90, height: 80 },
+      { row: 1, column: 0, x: 0, y: 80, width: 60, height: 120 },
+      { row: 1, column: 1, x: 60, y: 80, width: 150, height: 120 },
+      { row: 1, column: 2, x: 210, y: 80, width: 90, height: 120 },
     ]);
   });
 });

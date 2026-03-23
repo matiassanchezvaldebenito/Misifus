@@ -1,4 +1,9 @@
-import type { LoadedImageAsset, SplitGridConfig, SplitPiecePreview } from "../types/split-image";
+import type {
+  LoadedImageAsset,
+  SplitGridConfig,
+  SplitGuideLayout,
+  SplitPiecePreview,
+} from "../types/split-image";
 
 type SplitRectangle = Omit<SplitPiecePreview, "id" | "previewUrl">;
 
@@ -14,9 +19,46 @@ export function validateSplitGridConfig(config: SplitGridConfig) {
   return null;
 }
 
+export function createUniformGuideLayout(config: SplitGridConfig): SplitGuideLayout {
+  return {
+    rowGuides: Array.from({ length: Math.max(config.rows - 1, 0) }, (_, index) => (index + 1) / config.rows),
+    columnGuides: Array.from(
+      { length: Math.max(config.columns - 1, 0) },
+      (_, index) => (index + 1) / config.columns
+    ),
+  };
+}
+
+export function validateSplitGuideLayout(config: SplitGridConfig, layout: SplitGuideLayout) {
+  if (layout.rowGuides.length !== Math.max(config.rows - 1, 0)) {
+    return "La grilla horizontal no coincide con la cantidad de filas.";
+  }
+
+  if (layout.columnGuides.length !== Math.max(config.columns - 1, 0)) {
+    return "La grilla vertical no coincide con la cantidad de columnas.";
+  }
+
+  const hasInvalidGuide = (guide: number, index: number, guides: number[]) =>
+    !Number.isFinite(guide) ||
+    guide <= 0 ||
+    guide >= 1 ||
+    (index > 0 && guide <= guides[index - 1]);
+
+  if (layout.rowGuides.some(hasInvalidGuide)) {
+    return "Los límites horizontales deben mantenerse ordenados dentro de la imagen.";
+  }
+
+  if (layout.columnGuides.some(hasInvalidGuide)) {
+    return "Los límites verticales deben mantenerse ordenados dentro de la imagen.";
+  }
+
+  return null;
+}
+
 export function computeSplitRectangles(
   dimensions: Pick<LoadedImageAsset, "width" | "height">,
-  config: SplitGridConfig
+  config: SplitGridConfig,
+  layout: SplitGuideLayout = createUniformGuideLayout(config)
 ): SplitRectangle[] {
   const validationError = validateSplitGridConfig(config);
 
@@ -24,15 +66,27 @@ export function computeSplitRectangles(
     throw new Error(validationError);
   }
 
+  const guideValidationError = validateSplitGuideLayout(config, layout);
+
+  if (guideValidationError) {
+    throw new Error(guideValidationError);
+  }
+
+  const yStops = [0, ...layout.rowGuides.map((guide) => Math.floor(guide * dimensions.height)), dimensions.height];
+  const xStops = [0, ...layout.columnGuides.map((guide) => Math.floor(guide * dimensions.width)), dimensions.width];
   const rectangles: SplitRectangle[] = [];
 
   for (let row = 0; row < config.rows; row += 1) {
-    const y = Math.floor((row * dimensions.height) / config.rows);
-    const nextY = Math.floor(((row + 1) * dimensions.height) / config.rows);
+    const y = yStops[row];
+    const nextY = yStops[row + 1];
 
     for (let column = 0; column < config.columns; column += 1) {
-      const x = Math.floor((column * dimensions.width) / config.columns);
-      const nextX = Math.floor(((column + 1) * dimensions.width) / config.columns);
+      const x = xStops[column];
+      const nextX = xStops[column + 1];
+
+      if (nextX <= x || nextY <= y) {
+        throw new Error("Los límites de la grilla generan piezas vacías. Ajusta la división.");
+      }
 
       rectangles.push({
         row,
@@ -83,9 +137,10 @@ export async function loadImageAsset(file: File): Promise<LoadedImageAsset> {
 
 export async function renderSplitPiecePreviews(
   sourceImage: LoadedImageAsset,
-  config: SplitGridConfig
+  config: SplitGridConfig,
+  layout: SplitGuideLayout = createUniformGuideLayout(config)
 ): Promise<SplitPiecePreview[]> {
-  const rectangles = computeSplitRectangles(sourceImage, config);
+  const rectangles = computeSplitRectangles(sourceImage, config, layout);
   const image = await loadImageElement(sourceImage.objectUrl);
 
   return Promise.all(
