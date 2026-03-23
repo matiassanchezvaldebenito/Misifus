@@ -331,6 +331,18 @@ body {
   border-radius: 22px;
   background: rgba(245, 247, 250, 0.9);
   cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 140ms ease;
+}
+
+.upload-dropzone.is-drag-active {
+  border-color: #2563eb;
+  background: rgba(224, 236, 255, 0.9);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  transform: translateY(-1px);
 }
 
 .upload-dropzone input {
@@ -394,6 +406,29 @@ body {
   opacity: 0.8;
 }
 
+.secondary-button {
+  border: 1px solid rgba(132, 146, 169, 0.45);
+  border-radius: 14px;
+  padding: 0.7rem 0.95rem;
+  background: rgba(255, 255, 255, 0.9);
+  color: #243247;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.panel-heading-inline {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
 .split-preview-frame {
   position: relative;
   overflow: hidden;
@@ -411,6 +446,75 @@ body {
 .split-preview-overlay {
   position: absolute;
   inset: 0;
+}
+
+.split-guide {
+  position: absolute;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: grab;
+}
+
+.split-guide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(13, 18, 27, 0.92) 0 12px,
+      rgba(13, 18, 27, 0) 12px 24px
+    );
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.78);
+}
+
+.split-guide:hover::before,
+.split-guide.is-active::before {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(37, 99, 235, 0.98) 0 12px,
+      rgba(37, 99, 235, 0) 12px 24px
+    );
+}
+
+.split-guide:focus-visible {
+  outline: none;
+}
+
+.split-guide.split-guide-vertical {
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  margin-left: -12px;
+}
+
+.split-guide.split-guide-horizontal {
+  left: 0;
+  right: 0;
+  height: 24px;
+  margin-top: -12px;
+}
+
+.split-guide.split-guide-horizontal::before {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(13, 18, 27, 0.92) 0 12px,
+      rgba(13, 18, 27, 0) 12px 24px
+    );
+}
+
+.split-guide.split-guide-horizontal:hover::before,
+.split-guide.split-guide-horizontal.is-active::before {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(37, 99, 235, 0.98) 0 12px,
+      rgba(37, 99, 235, 0) 12px 24px
+    );
 }
 
 .piece-grid {
@@ -513,5 +617,9 @@ body {
   .workspace-panel,
   .side-panel {
     border-radius: 24px;
+  }
+
+  .panel-heading-inline {
+    flex-direction: column;
   }
 }
