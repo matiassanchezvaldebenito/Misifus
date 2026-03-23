@@ -11,11 +11,14 @@ export function SplitImagePage() {
     sourceImage,
     rows,
     columns,
+    guideLayout,
     piecePreviews,
     errorMessage,
     isGenerating,
     setImageFile,
     setGrid,
+    setGuidePosition,
+    resetGuides,
     generatePieces,
     reset,
   } = useSplitImageStore();
@@ -28,7 +31,7 @@ export function SplitImagePage() {
         eyebrow: "Herramienta activa",
         title: "Dividir imagen",
         description:
-          "Carga una imagen local, define una grilla uniforme y revisa las piezas resultantes antes de continuar con otros flujos.",
+          "Carga una imagen local, define una grilla uniforme, ajusta sus límites y revisa las piezas resultantes antes de continuar con otros flujos.",
         status: "active",
         statusLabel: "Disponible",
         highlights: [
@@ -88,7 +91,14 @@ export function SplitImagePage() {
           <p>{errorMessage}</p>
         </section>
       ) : null}
-      <SplitImagePreview sourceImage={sourceImage} rows={rows} columns={columns} />
+      <SplitImagePreview
+        sourceImage={sourceImage}
+        rows={rows}
+        columns={columns}
+        guideLayout={guideLayout}
+        onGuideChange={setGuidePosition}
+        onResetGuides={resetGuides}
+      />
       <SplitPieceGrid pieces={piecePreviews} />
     </ToolWorkspace>
   );
